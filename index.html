@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fusion Method Toolkit | La Danza dei Mercati</title>
+    <style>
+        /* RESET & TOKENS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg: #f4f5f7;
+            --card-bg: #ffffff;
+            --text-main: #111827;
+            --text-soft: #6b7280;
+            --border-soft: #e5e7eb;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px 12px;
+        }
+
+        /* SHELL */
+        .app-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .app-card {
+            background-color: var(--card-bg);
+            border-radius: 18px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.15);
+            padding: 22px 26px 30px;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .header-main {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .header-subtitle {
+            font-size: 13px;
+            color: var(--text-soft);
+        }
+
+        .header-badge {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(37, 99, 235, 0.15);
+            background-color: var(--primary-soft);
+            color: #1e40af;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-soft);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-soft);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+        }
+
+        .tab-btn:hover {
+            background-color: #e5edff;
+            color: var(--text-main);
+            transform: translateY(-1px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #1d4ed8, #0f766e);
+            color: #f9fafb;
+        }
+
+        .tab-tag {
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background-color: rgba(15, 23, 42, 0.18);
+        }
+
+        /* CALCULATOR PANELS */
+        .calculator {
+            display: none;
+        }
+
+        .calculator.active {
+            display: block;
+            animation: fadeIn 0.25s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .calc-header {
+            margin-bottom: 16px;
+        }
+
+        .calc-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+
+        .calc-subtitle {
+            font-size: 12px;
+            color: var(--text-soft);
+        }
+
+        /* LAYOUT 2 COLONNE */
+        .panel {
+            display: flex;
+            gap: 22px;
+            align-items: flex-start;
+        }
+
+        .panel-form {
+            flex: 3;
+        }
+
+        .panel-result {
+            flex: 2;
+        }
+
+        /* FORM */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-input,
+        .form-select {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-soft);
+            font-size: 14px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.15);
+        }
+
+        .tooltip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: #f9fafb;
+            font-size: 10px;
+            cursor: help;
+            position: relative;
+        }
+
+        .tooltip::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: 130%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #111827;
+            color: #f9fafb;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            width: 260px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.4);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+            z-index: 20;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+        }
+
+        .calculate-btn {
+            margin-top: 14px;
+            width: 100%;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #f9fafb;
+            background: linear-gradient(135deg, #1d4ed8, #0f766e);
+            cursor: pointer;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.26);
+        }
+
+        /* RESULT CARD */
+        .result {
+            display: none;
+            border-radius: 14px;
+            padding: 18px 16px;
+            border-left: 4px solid transparent;
+            background-color: #f9fafb;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.25s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-8px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .result.success {
+            border-color: var(--success);
+            background-color: #ecfdf3;
+        }
+
+        .result.warning {
+            border-color: var(--warning);
+            background-color: #fffbeb;
+        }
+
+        .result.danger {
+            border-color: var(--danger);
+            background-color: #fef2f2;
+        }
+
+        .result-score {
+            font-size: 30px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .result-label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .result-description {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-soft);
+        }
+
+        /* INFO BOX */
+        .info-box {
+            margin-top: 20px;
+            padding: 14px 14px 14px 18px;
+            border-radius: 10px;
+            background-color: var(--primary-soft);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+        }
+
+        .info-box h3 {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #1e40af;
+            margin-bottom: 6px;
+        }
+
+        .info-box ul {
+            list-style: none;
+        }
+
+        .info-box li {
+            font-size: 12px;
+            padding: 4px 0 4px 12px;
+            position: relative;
+            color: var(--text-soft);
+        }
+
+        .info-box li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #2563eb;
+            font-size: 14px;
+        }
+
+        /* FOOTER */
+        footer {
+            max-width: 1180px;
+            margin: 16px auto 0;
+            padding: 16px 4px 8px;
+            text-align: center;
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        footer a {
+            color: #1d4ed8;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .panel {
+                flex-direction: column;
+            }
+            .app-card {
+                padding: 18px 16px 22px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 16px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <div class="app-card">
+        <header class="header">
+            <div class="header-main">
+                <div class="header-title">Fusion Method Toolkit</div>
+                <div class="header-subtitle">Calcolatore FMS, FME e Position Sizing basato su “La Danza dei Mercati”</div>
+            </div>
+            <div class="header-badge">
+                <span>Operatività</span>
+                <span>v1.0</span>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="switchTab('fms-light', event)">
+                FMS Light
+                <span class="tab-tag">Screening</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('fms', event)">
+                FMS Completo
+                <span class="tab-tag">Analitico</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('fme', event)">
+                FME Evolution
+                <span class="tab-tag">Crisi</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('sizing', event)">
+                Position Sizing
+                <span class="tab-tag">Risk</span>
+            </button>
+        </nav>
+
+        <!-- FMS LIGHT -->
+        <section id="fms-light" class="calculator active">
+            <div class="calc-header">
+                <div class="calc-title">FMS Light – Screening rapido</div>
+                <div class="calc-subtitle">Setaccio veloce per identificare i candidati migliori in 6–8 minuti per titolo.</div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Value (V)
+                                <span class="tooltip" data-tip="Somma dei 5 criteri fondamentali: P/E &lt; media storica (+20), Debt/Equity &lt; 1 (+20), Crescita utili positiva (+20), ROE &gt; 12% (+20), FCF positivo (+20). Max 120, normalizza a 100">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="light-v" min="0" max="100" placeholder="0–100">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Technical (T)
+                                <span class="tooltip" data-tip="Prezzo sopra SMA200 (+25), RSI 25–70 (+25), Volume &gt; media (+25), Nessun breakdown (+25). Totale 0–100">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="light-t" min="0" max="100" placeholder="0–100">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Intermarket (I)
+                                <span class="tooltip" data-tip="Settore outperforma S&amp;P (+30), Dollaro stabile/giù (+25), Tassi stabili/giù (+25), VIX &lt; 25 (+20). Totale 0–100">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="light-i" min="0" max="100" placeholder="0–100">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Behavioral (B)
+                                <span class="tooltip" data-tip="Sentiment negativo evidente (+30), Titolo -15% senza crollo fondamentali (+30), Insider buying (+20), Short interest 5-15% (+20). Totale 0–100">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="light-b" min="0" max="100" placeholder="0–100">
+                        </div>
+                    </div>
+
+                    <button class="calculate-btn" onclick="calculateFMSLight()">🧮 Calcola FMS Light</button>
+                </div>
+
+                <aside class="panel-result">
+                    <div id="light-result" class="result"></div>
+
+                    <div class="info-box">
+                        <h3>Scala interpretativa</h3>
+                        <ul>
+                            <li><strong>0–60</strong> – PASS: scartare il titolo.</li>
+                            <li><strong>60–75</strong> – WATCHLIST: monitorare nel tempo.</li>
+                            <li><strong>75–85</strong> – INTERESSANTE: passare al FMS completo.</li>
+                            <li><strong>85–100</strong> – STRONG SIGNAL: candidato per posizione piena.</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- FMS COMPLETO -->
+        <section id="fms" class="calculator">
+            <div class="calc-header">
+                <div class="calc-title">FMS – Fusion Master Score</div>
+                <div class="calc-subtitle">Analisi completa per mercati normali. Formula moltiplicativa con divisione per 100.000.</div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Value Score
+                                <span class="tooltip" data-tip="Punteggio fondamentale: P/E, P/B, ROE, Bilancio, FCF. Usa il BVI se disponibile. Range 0–100 (o esteso).">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="fms-v" min="0" max="200" placeholder="0–100 (o BVI)">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Technical Score
+                                <span class="tooltip" data-tip="RSI, volumi, pattern tecnici. Se hai calcolato l'Emotion Detector, usa quel valore. 0–100.">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="fms-t" min="0" max="100" placeholder="0–100">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Intermarket Score (ICS)
+                                <span class="tooltip" data-tip="Contesto macro: Dollaro, Tassi, Commodities, Equity Trend, Volatility. 0–100.">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="fms-i" min="0" max="100" placeholder="0–100">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Behavioral Score (FGO)
+                                <span class="tooltip" data-tip="Fear &amp; Greed Oscillator. VIX alto = score alto. 0–100.">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="fms-b" min="0" max="100" placeholder="0–100">
+                        </div>
+                    </div>
+
+                    <button class="calculate-btn" onclick="calculateFMS()">🧮 Calcola FMS completo</button>
+                </div>
+
+                <aside class="panel-result">
+                    <div id="fms-result" class="result"></div>
+
+                    <div class="info-box">
+                        <h3>Scala interpretativa</h3>
+                        <ul>
+                            <li><strong>&lt; 80</strong> – NO TRADE: evitare.</li>
+                            <li><strong>80–150</strong> – INTERESSANTE: mezza posizione.</li>
+                            <li><strong>150–250</strong> – STRONG BUY: posizione piena.</li>
+                            <li><strong>&gt; 250</strong> – ZONA ALPHA: opportunità rara.</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- FME -->
+        <section id="fme" class="calculator">
+            <div class="calc-header">
+                <div class="calc-title">FME – Fusion Method Evolution</div>
+                <div class="calc-subtitle">Formula evoluta per mercati estremi. BVI, ED invertito, ICS e FGO pesati e divisi per 100.000.</div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                BVI Score
+                                <span class="tooltip" data-tip="Behavioral Value Integration. Può superare 100, range tipico 0–200.">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="fme-bvi" min="0" max="200" placeholder="0–200">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                ED Score (Emotion Detector)
+                                <span class="tooltip" data-tip="ATTENZIONE: inserisci il valore ED già invertito (100 – ED). Se l’ED originale è 15, inserisci 85.">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="fme-ed" min="0" max="100" placeholder="0–100 (invertito)">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                ICS (Intermarket)
+                                <span class="tooltip" data-tip="Intermarket Confluence Score. Stesso valore usato in FMS. 0–100.">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="fme-ics" min="0" max="100" placeholder="0–100">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                FGO (Fear &amp; Greed)
+                                <span class="tooltip" data-tip="Fear &amp; Greed Oscillator. Stesso valore usato in FMS. 0–100.">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="fme-fgo" min="0" max="100" placeholder="0–100">
+                        </div>
+                    </div>
+
+                    <button class="calculate-btn" onclick="calculateFME()">🧮 Calcola FME evolution</button>
+                </div>
+
+                <aside class="panel-result">
+                    <div id="fme-result" class="result"></div>
+
+                    <div class="info-box">
+                        <h3>Scala interpretativa</h3>
+                        <ul>
+                            <li><strong>&lt; 100</strong> – NO TRADE: energia insufficiente.</li>
+                            <li><strong>100–250</strong> – OPPORTUNITÀ FORTE: buy the dip su quality.</li>
+                            <li><strong>250–400</strong> – OPPORTUNITÀ STRAORDINARIA: trade dell’anno.</li>
+                            <li><strong>&gt; 400</strong> – GENERATIONAL WEALTH: congiunzione rara.</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- POSITION SIZING -->
+        <section id="sizing" class="calculator">
+            <div class="calc-header">
+                <div class="calc-title">Position Sizing – Money Management</div>
+                <div class="calc-subtitle">Calcola quanto allocare su ogni operazione in modo disciplinato.</div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Capitale totale (€)
+                                <span class="tooltip" data-tip="Il tuo portafoglio complessivo disponibile per investimenti.">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="capital" min="0" placeholder="Es. 50000">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                FMS/FME score
+                                <span class="tooltip" data-tip="Il punteggio ottenuto dal calcolatore FMS o FME per questo titolo.">?</span>
+                            </label>
+                            <input class="form-input" type="number" id="score" min="0" placeholder="Es. 167">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Contesto macro
+                                <span class="tooltip" data-tip="Valuta il mercato generale: Bull Market, Normal, Bear Market.">?</span>
+                            </label>
+                            <select class="form-select" id="macro">
+                                <option value="1.2">Bull Market (×1.2)</option>
+                                <option value="1.0" selected>Normal Market (×1.0)</option>
+                                <option value="0.7">Bear Market (×0.7)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Correlazione portafoglio
+                                <span class="tooltip" data-tip="Quanto questo titolo è simile a quelli già in portafoglio. Alta correlazione = ridurre size.">?</span>
+                            </label>
+                            <select class="form-select" id="correlation">
+                                <option value="0.8">Alta correlazione (×0.8)</option>
+                                <option value="1.0" selected>Media correlazione (×1.0)</option>
+                                <option value="1.1">Bassa correlazione (×1.1)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="calculate-btn" onclick="calculateSizing()">🧮 Calcola position size</button>
+                </div>
+
+                <aside class="panel-result">
+                    <div id="sizing-result" class="result"></div>
+
+                    <div class="info-box">
+                        <h3>Moltiplicatori FMS</h3>
+                        <ul>
+                            <li><strong>FMS &lt; 80</strong> – 0,5× (bassa confidenza).</li>
+                            <li><strong>80–120</strong> – 1,0× (standard).</li>
+                            <li><strong>120–150</strong> – 1,3× (alta confidenza).</li>
+                            <li><strong>&gt; 150</strong> – 1,5× (massima confidenza, entro i limiti di rischio).</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </div>
+</div>
+
+<footer>
+    <p><strong>Fusion Method Toolkit</strong> · Basato su “La Danza dei Mercati”</p>
+    <p>© 2025 Danilo Riboldi · <a href="https://intermarketandmore.com" target="_blank" rel="noopener">IntermarketAndMore.com</a></p>
+    <p style="margin-top: 8px;">
+        Questo strumento ha finalità esclusivamente educative e non costituisce consulenza finanziaria.
+    </p>
+</footer>
+
+<script>
+    // Tab switching
+    function switchTab(tabId, evt) {
+        document.querySelectorAll('.calculator').forEach(calc => {
+            calc.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.getElementById(tabId).classList.add('active');
+        if (evt && evt.target) {
+            evt.target.classList.add('active');
+        }
+    }
+
+    // FMS LIGHT Calculator
+    function calculateFMSLight() {
+        const v = parseFloat(document.getElementById('light-v').value);
+        const t = parseFloat(document.getElementById('light-t').value);
+        const i = parseFloat(document.getElementById('light-i').value);
+        const b = parseFloat(document.getElementById('light-b').value);
+
+        if (isNaN(v) || isNaN(t) || isNaN(i) || isNaN(b)) {
+            alert('⚠️ Compila tutti i campi con valori numerici');
+            return;
+        }
+
+        const score = (v + t + i + b) / 4;
+        displayResult('light-result', score, 'light');
+    }
+
+    // FMS Calculator
+    function calculateFMS() {
+        const v = parseFloat(document.getElementById('fms-v').value);
+        const t = parseFloat(document.getElementById('fms-t').value);
+        const i = parseFloat(document.getElementById('fms-i').value);
+        const b = parseFloat(document.getElementById('fms-b').value);
+
+        if (isNaN(v) || isNaN(t) || isNaN(i) || isNaN(b)) {
+            alert('⚠️ Compila tutti i campi con valori numerici');
+            return;
+        }
+
+        // Formula corretta: (V × T × I × B) / 100.000
+        const score = (v * t * i * b) / 100000;
+        displayResult('fms-result', score, 'fms');
+    }
+
+    // FME Calculator
+    function calculateFME() {
+        const bvi = parseFloat(document.getElementById('fme-bvi').value);
+        const ed = parseFloat(document.getElementById('fme-ed').value);   // già invertito
+        const ics = parseFloat(document.getElementById('fme-ics').value);
+        const fgo = parseFloat(document.getElementById('fme-fgo').value);
+
+        if (isNaN(bvi) || isNaN(ed) || isNaN(ics) || isNaN(fgo)) {
+            alert('⚠️ Compila tutti i campi con valori numerici');
+            return;
+        }
+
+        // Formula corretta: [(BVI × 1.30) × (ED Score × 1.15) × (ICS × 0.85) × (FGO × 0.70)] / 100.000
+        const score = ((bvi * 1.30) * (ed * 1.15) * (ics * 0.85) * (fgo * 0.70)) / 100000;
+        displayResult('fme-result', score, 'fme');
+    }
+
+    // Position Sizing Calculator
+    function calculateSizing() {
+        const capital = parseFloat(document.getElementById('capital').value);
+        const score = parseFloat(document.getElementById('score').value);
+        const macro = parseFloat(document.getElementById('macro').value);
+        const corr = parseFloat(document.getElementById('correlation').value);
+
+        if (isNaN(capital) || isNaN(score)) {
+            alert('⚠️ Compila almeno Capitale e FMS/FME Score');
+            return;
+        }
+
+        let fmsMultiplier;
+        if (score < 80) fmsMultiplier = 0.5;
+        else if (score < 120) fmsMultiplier = 1.0;
+        else if (score < 150) fmsMultiplier = 1.3;
+        else fmsMultiplier = 1.5;
+
+        // Base position = 4% del capitale
+        const basePercent = 4;
+        const finalPercent = basePercent * fmsMultiplier * macro * corr;
+        const finalAmount = (capital * finalPercent) / 100;
+
+        const resultDiv = document.getElementById('sizing-result');
+        resultDiv.className = 'result show success';
+        resultDiv.innerHTML = `
+            <div class="result-score">${finalPercent.toFixed(2)}%</div>
+            <div class="result-label">del portafoglio = €${finalAmount.toFixed(2)}</div>
+            <div class="result-description">
+                <strong>Breakdown del calcolo:</strong><br>
+                • Base: 4% × FMS Multiplier (${fmsMultiplier.toFixed(1)}) × Macro (${macro}) × Correlation (${corr})<br>
+                • ${finalPercent.toFixed(2)}% di €${capital.toLocaleString()} = <strong>€${finalAmount.toLocaleString()}</strong><br><br>
+                <strong>Regola di sicurezza:</strong> mai superare 7–8% su un singolo titolo, anche con score altissimi.
+            </div>
+        `;
+    }
+
+    // Display result helper
+    function displayResult(elementId, score, type) {
+        const resultDiv = document.getElementById(elementId);
+        let level, emoji, description, cssClass;
+
+        if (type === 'light') {
+            if (score < 60) {
+                level = 'PASS - Scartare';
+                emoji = '🔴';
+                description = 'Il titolo non supera lo screening base. Non investire tempo in ulteriori analisi.';
+                cssClass = 'danger';
+            } else if (score < 75) {
+                level = 'WATCHLIST';
+                emoji = '🟡';
+                description = 'Titolo interessante ma non pronto. Monitora nel tempo e rivaluta tra 30 giorni.';
+                cssClass = 'warning';
+            } else if (score < 85) {
+                level = 'INTERESSANTE';
+                emoji = '🟠';
+                description = 'Candidato valido. Procedi con analisi approfondita usando FMS completo.';
+                cssClass = 'warning';
+            } else {
+                level = 'STRONG SIGNAL';
+                emoji = '🟢';
+                description = 'Setup eccellente. Calcola FMS/FME per conferma finale e procedi con posizione piena.';
+                cssClass = 'success';
+            }
+        } else if (type === 'fms') {
+            if (score < 80) {
+                level = 'NO TRADE';
+                emoji = '🔴';
+                description = 'Conflitto tra le dimensioni o qualità mediocre. Il rischio supera l’opportunità.';
+                cssClass = 'danger';
+            } else if (score < 150) {
+                level = 'INTERESSANTE';
+                emoji = '🟡';
+                description = 'Opportunità valida ma incompleta. Considera mezza posizione con stop stretto.';
+                cssClass = 'warning';
+            } else if (score < 250) {
+                level = 'STRONG BUY';
+                emoji = '🟢';
+                description = 'Convergenza solida delle quattro forze. Posizione piena 6–7% con gestione disciplinata.';
+                cssClass = 'success';
+            } else {
+                level = 'ZONA ALPHA';
+                emoji = '🚀';
+                description = 'Opportunità rara. Allineamento eccezionale, incremento entro i limiti del risk management.';
+                cssClass = 'success';
+            }
+        } else { // fme
+            if (score < 100) {
+                level = 'NO TRADE';
+                emoji = '🔴';
+                description = 'Energia insufficiente. Anche in mercato estremo questo setup non merita capitale.';
+                cssClass = 'danger';
+            } else if (score < 250) {
+                level = 'OPPORTUNITÀ FORTE';
+                emoji = '🟡';
+                description = 'Buy the dip classico su titolo quality. Ingresso scaglionato con size 5–6%.';
+                cssClass = 'warning';
+            } else if (score < 400) {
+                level = 'OPPORTUNITÀ STRAORDINARIA';
+                emoji = '🟢';
+                description = 'Trade che può fare l’anno. Valore profondo + panico irrazionale.';
+                cssClass = 'success';
+            } else {
+                level = 'GENERATIONAL WEALTH';
+                emoji = '🚀';
+                description = 'Allineamento perfetto tipico di poche fasi (es. 2009, 2020). Agire, ma sempre con disciplina.';
+                cssClass = 'success';
+            }
+        }
+
+        resultDiv.className = `result show ${cssClass}`;
+        resultDiv.innerHTML = `
+            <div class="result-score">${emoji} ${score.toFixed(2)}</div>
+            <div class="result-label">${level}</div>
+            <div class="result-description">${description}</div>
+        `;
+    }
+</script>
+</body>
+</html>
